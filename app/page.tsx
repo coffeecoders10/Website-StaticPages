@@ -2,7 +2,6 @@ import Link from "next/link";
 
 // Add a line here whenever you create a new first-level site.
 const sites = [
-  { href: "/anamika", name: "anamika", blurb: "A floral birthday letter" },
   { href: "/devquotes", name: "devquotes", blurb: "Dark-mode quotes for coders" },
 ];
 
