@@ -3,6 +3,7 @@ import Link from "next/link";
 // Add a line here whenever you create a new first-level site.
 const sites = [
   { href: "/devquotes", name: "devquotes", blurb: "Dark-mode quotes for coders" },
+  { href: "/posterstudio", name: "posterstudio", blurb: "Generative animal posters" },
 ];
 
 export default function Index() {
