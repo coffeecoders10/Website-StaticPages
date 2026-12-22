@@ -19,7 +19,7 @@ npm run lint
 
 | Route        | Vibe                                                         | Edit content in                          |
 | ------------ | ------------------------------------------------------------ | ---------------------------------------- |
-| `/`          | Plain index listing all sites                                | `app/page.tsx` (the `sites` array)       |
+| `/`          | No landing page: shows a "wrong URL" 404 screen              | `app/not-found.tsx`                      |
 | `/devquotes` | Dark terminal / coder theme. Filterable, copyable quotes     | `app/devquotes/_content/quotes.ts`       |
 | `/posterstudio` | Gallery-wall editor for generative animal posters, PNG export | `app/posterstudio/_content/` (animals, palettes, examples) |
 
@@ -29,7 +29,7 @@ npm run lint
 app/
 ├── layout.tsx            # BARE root layout: <html><body> only. No theme.
 ├── globals.css           # Reset only (box-sizing, margin 0). No colors/fonts.
-├── page.tsx              # Index of all sites
+├── not-found.tsx         # 404 screen (also what "/" shows: no landing page)
 │
 └── devquotes/            # ← A site. Folder name = URL.
     ├── layout.tsx        #   Loads this site's fonts, applies this site's theme class
@@ -65,7 +65,6 @@ Import the parent's CSS module with a relative path (`import styles from "../dev
    Copy `app/devquotes/layout.tsx` as a starting point and set the `LayoutProps<"/<name>">` type.
 3. Add `page.tsx` and `<name>.module.css`. Define your palette as CSS variables on the theme class.
 4. Put private components in `_components/` and editable content in `_content/`.
-5. Add a line to the `sites` array in `app/page.tsx` so it shows up on the index.
 
 Never put site-specific colors or fonts in `app/globals.css` or the root layout; that would affect every site.
 

@@ -1,0 +1,113 @@
+.screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #f3e9dc;
+  background:
+    radial-gradient(60rem 36rem at 50% -10%, #3a2618 0%, transparent 70%),
+    #17100b;
+}
+
+.card {
+  width: min(100%, 30rem);
+  padding: 2.5rem 2rem 2rem;
+  text-align: center;
+  background: linear-gradient(180deg, #24180f, #1d130c);
+  border: 1px solid #3b2a1d;
+  border-radius: 1.25rem;
+  box-shadow: 0 1px 0 #4a3626 inset, 0 24px 60px -20px rgba(0, 0, 0, 0.7);
+}
+
+.cup {
+  width: 6.5rem;
+  height: 6.5rem;
+  margin: 0 auto 0.5rem;
+  stroke: #d9a56b;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mug {
+  fill: #2f1f14;
+}
+
+.saucer {
+  stroke: #8a6a4a;
+}
+
+.steam {
+  stroke: #e8c9a0;
+  opacity: 0;
+  animation: rise 3.2s ease-in-out infinite;
+}
+.s2 { animation-delay: 0.5s; }
+.s3 { animation-delay: 1s; }
+
+@keyframes rise {
+  0% { opacity: 0; transform: translateY(6px); }
+  40% { opacity: 0.8; }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+
+.code {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  color: #d9a56b;
+}
+
+.title {
+  margin: 0.5rem 0 0.75rem;
+  font-size: clamp(1.4rem, 5vw, 1.75rem);
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.body {
+  margin: 0 auto;
+  max-width: 26rem;
+  line-height: 1.6;
+  color: #cdbba6;
+  text-wrap: pretty;
+}
+
+.tips {
+  margin: 1.5rem 0 0;
+  padding: 1rem 1.25rem;
+  list-style: none;
+  text-align: left;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #b8a48d;
+  background: #17100b;
+  border: 1px dashed #4a3626;
+  border-radius: 0.75rem;
+}
+
+.tips li {
+  position: relative;
+  padding-left: 1.1rem;
+}
+.tips li + li { margin-top: 0.4rem; }
+.tips li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: #d9a56b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steam { animation: none; opacity: 0.6; }
+}
