@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { MAGAZINE_TITLE, pages } from "../_content/magazine";
 import styles from "../magazine.module.css";
-import PageView from "./Pages";
+import PageView, { LoadImages } from "./Pages";
 
 const PW = 793.7;
 const PH = 1122.5;
@@ -11,6 +11,8 @@ const N = pages.length; // always even: cover … back cover
 const LAST = N - 1;
 
 type View = { single: boolean; scale: number };
+
+const NEAR = 6; // pages around the reader whose photos are fetched
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
@@ -31,6 +33,9 @@ export default function Magazine() {
   const [page, setPage] = useState(0);
   /** true until the first position is applied, so a deep link doesn't replay every flip */
   const [settling, setSettling] = useState(true);
+  const [seen, setSeen] = useState<ReadonlySet<number>>(() => new Set(Array.from({ length: NEAR + 1 }, (_, i) => i)));
+  const [printing, setPrinting] = useState(false);
+  const printRef = useRef<HTMLDivElement>(null);
 
   const single = view?.single ?? false;
 
@@ -57,6 +62,7 @@ export default function Magazine() {
     const n = Number.parseInt(window.location.hash.slice(1), 10);
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (Number.isFinite(n)) setPage(clamp(n, 0, LAST));
+    if (new URLSearchParams(window.location.search).has("print")) setPrinting(true); // /…?print opens the PDF dialog
     let raf2 = 0;
     const raf1 = requestAnimationFrame(() => {
       raf2 = requestAnimationFrame(() => setSettling(false));
@@ -70,6 +76,16 @@ export default function Magazine() {
     if (settling) return;
     history.replaceState(null, "", page === 0 ? window.location.pathname : `#${page}`);
   }, [page, settling]);
+
+  // fetch photos for pages near the reader (and keep them once fetched)
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSeen((prev) => {
+      const next = new Set(prev);
+      for (let i = Math.max(0, page - NEAR); i <= Math.min(LAST, page + NEAR); i++) next.add(i);
+      return next.size === prev.size ? prev : next;
+    });
+  }, [page]);
 
   const go = useCallback(
     (dir: 1 | -1) =>
@@ -93,16 +109,38 @@ export default function Magazine() {
     return () => window.removeEventListener("keydown", onKey);
   }, [go, jump]);
 
-  const downloadPdf = () => {
-    const previous = document.title;
-    document.title = "Neha-and-Mukesh-30th-Anniversary-Magazine";
-    const restore = () => {
-      document.title = previous;
-      window.removeEventListener("afterprint", restore);
+  // "Download PDF": mount every page, wait for the photos, then open the print dialog (Save as PDF).
+  useEffect(() => {
+    if (!printing) return;
+    let cancelled = false;
+    let restore: (() => void) | undefined;
+    (async () => {
+      const imgs = Array.from(printRef.current?.querySelectorAll("img") ?? []);
+      await Promise.all(
+        imgs.map((img) =>
+          img.complete
+            ? Promise.resolve()
+            : new Promise<void>((done) => {
+                img.onload = img.onerror = () => done();
+              }),
+        ),
+      );
+      if (cancelled) return;
+      const previous = document.title;
+      document.title = "Neha-and-Mukesh-30th-Anniversary-Magazine";
+      restore = () => {
+        document.title = previous;
+        window.removeEventListener("afterprint", restore!);
+        setPrinting(false);
+      };
+      window.addEventListener("afterprint", restore);
+      window.print();
+    })();
+    return () => {
+      cancelled = true;
+      if (restore) window.removeEventListener("afterprint", restore);
     };
-    window.addEventListener("afterprint", restore);
-    window.print();
-  };
+  }, [printing]);
 
   /* ── leaves ── */
   const leaves = single
@@ -151,11 +189,11 @@ export default function Magazine() {
           <span className={styles.status} aria-live="polite">
             {statusLabel(page, single)}
           </span>
-          <button type="button" className={`${styles.pill} ${styles.solid}`} onClick={downloadPdf}>
+          <button type="button" className={`${styles.pill} ${styles.solid}`} onClick={() => setPrinting(true)} disabled={printing}>
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M12 3v12m0 0-4.500-4.500M12 15l4.500-4.500M4 20h16" />
             </svg>
-            Download PDF
+            {printing ? "Preparing…" : "Download PDF"}
           </button>
         </div>
 
@@ -178,7 +216,9 @@ export default function Magazine() {
                       aria-hidden={!frontVisible}
                       onClick={frontVisible ? faceClick(1) : undefined}
                     >
-                      <PageView index={leaf.front} side={leaf.front % 2 === 0 ? "right" : "left"} onJump={jump} />
+                      <LoadImages.Provider value={seen.has(leaf.front)}>
+                        <PageView index={leaf.front} side={leaf.front % 2 === 0 ? "right" : "left"} onJump={jump} />
+                      </LoadImages.Provider>
                     </div>
                     {leaf.back !== null && (
                       <div
@@ -187,7 +227,9 @@ export default function Magazine() {
                         aria-hidden={!backVisible}
                         onClick={backVisible ? faceClick(-1) : undefined}
                       >
-                        <PageView index={leaf.back} side={leaf.back % 2 === 0 ? "right" : "left"} onJump={jump} />
+                        <LoadImages.Provider value={seen.has(leaf.back)}>
+                          <PageView index={leaf.back} side={leaf.back % 2 === 0 ? "right" : "left"} onJump={jump} />
+                        </LoadImages.Provider>
                       </div>
                     )}
                   </div>
@@ -205,14 +247,16 @@ export default function Magazine() {
 
       </div>
 
-      {/* Every page in order — only visible when printing / saving as PDF */}
-      <div className={styles.print} aria-hidden>
-        {pages.map((_, i) => (
-          <div className={styles.sheet} key={i}>
-            <PageView index={i} />
-          </div>
-        ))}
-      </div>
+      {/* Every page in order — only mounted while preparing the PDF */}
+      {printing && (
+        <div className={styles.print} ref={printRef} aria-hidden>
+          {pages.map((_, i) => (
+            <div className={styles.sheet} key={i}>
+              <PageView index={i} />
+            </div>
+          ))}
+        </div>
+      )}
     </>
   );
 }

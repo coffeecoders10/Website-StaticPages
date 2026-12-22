@@ -1,10 +1,15 @@
+import { chapterPhotos, type PhotoBlock } from "./photos.generated";
+
 /*
  * All copy and photo slots for the magazine.
  * Source text: ./anniversary-content.md (kept alongside as the reference copy).
  *
- * PHOTOS: served from /public/neha-mukesh-anniversary/ (resized copies of ./photos).
- * To swap one, replace the jpg or change the file name / caption in the `ph(...)` call.
- * An empty `{}` slot renders an elegant placeholder frame.
+ * PHOTOS
+ *  - Cover, contents, dedication and closing collage: the `ph(...)` calls below
+ *    (files in /public/neha-mukesh-anniversary/).
+ *  - Chapter photos: laid out automatically in ./photos.generated.ts (resized copies live in
+ *    /public/neha-mukesh-anniversary/photos/). To regenerate from a folder of originals, put them in
+ *    /public/photos-anniversary/<chapter folders> and run `node _scripts/build-photos.mjs`.
  */
 
 export type PhotoSlot = {
@@ -33,10 +38,6 @@ export type Chapter = {
   cast: { name: string; role: string }[];
   story: string[];
   pull: string;
-  /** 3 on the left page (1 large + 2 small) */
-  photosLeft: PhotoSlot[];
-  /** 2–3 photos in a row on the right page */
-  photosRight: PhotoSlot[];
 };
 
 export const chapters: Chapter[] = [
@@ -60,16 +61,6 @@ export const chapters: Chapter[] = [
       "These were the foundational years of their journey — simple, sometimes challenging, yet instrumental in bonding two souls beautifully.",
     ],
     pull: "Through life's ups and downs, they built a home, supported one another and grew together.",
-    photosLeft: [
-      ph("c1-1", 0.61, "4 January 1997", "50% 25%"),
-      ph("c1-2", 1.53),
-      ph("c1-3", 1.5),
-    ],
-    photosRight: [
-      ph("c1-4", 1.02, "1999 · Dubai"),
-      ph("c1-5", 0.86, "2000"),
-      ph("c1-6", 0.79, "2001"),
-    ],
   },
   {
     n: 2,
@@ -91,16 +82,6 @@ export const chapters: Chapter[] = [
       "Looking back, these were the years of building dreams, strengthening their bond and creating a life they could proudly call their own.",
     ],
     pull: "With the strength of togetherness, they could overcome any obstacle.",
-    photosLeft: [
-      ph("c2-1", 0.75, "2005"),
-      ph("c2-2", 1, "2004"),
-      ph("c2-3", 1.5, "2002"),
-    ],
-    photosRight: [
-      ph("c2-4", 1.78, "2003"),
-      ph("c2-5", 1.5, "2003"),
-      ph("c2-6", 1.33, "2006"),
-    ],
   },
   {
     n: 3,
@@ -122,15 +103,6 @@ export const chapters: Chapter[] = [
       "These were truly the years that shaped them as individuals and as a family, making their journey wiser, happier and more meaningful.",
     ],
     pull: "Somewhere along the way, the couple transformed from being husband and wife into lifelong best friends.",
-    photosLeft: [
-      ph("c3-1", 1.49, "2011"),
-      ph("c3-2", 1.33, "2009"),
-      ph("c3-3", 1.5, "2007"),
-    ],
-    photosRight: [
-      ph("c3-4", 1, "2008"),
-      ph("c3-5", 1.49, "2010"),
-    ],
   },
   {
     n: 4,
@@ -151,15 +123,6 @@ export const chapters: Chapter[] = [
       "These precious years reminded them that the real beauty of marriage lies not merely in the number of years spent together, but in the beautiful life created along the way.",
     ],
     pull: "Companionship was the greatest luxury and togetherness the greatest blessing.",
-    photosLeft: [
-      ph("c4-1", 0.66, "2016"),
-      ph("c4-2", 1.5, "2012"),
-      ph("c4-3", 1.5, "2015"),
-    ],
-    photosRight: [
-      ph("c4-4", 2.22, "2013"),
-      ph("c4-5", 1.5, "2014"),
-    ],
   },
   {
     n: 5,
@@ -184,16 +147,6 @@ export const chapters: Chapter[] = [
       "After all these years, their greatest treasures remain the unforgettable moments and cherished memories they created together.",
     ],
     pull: "What had begun as a promise between two people had blossomed into a lifetime of commitment.",
-    photosLeft: [
-      ph("c5-1", 0.75, "2018"),
-      ph("c5-2", 1.33, "2019"),
-      ph("c5-3", 1.5),
-    ],
-    photosRight: [
-      ph("c5-4", 1.33),
-      ph("c5-5", 1.33),
-      ph("c5-6", 0.75),
-    ],
   },
   {
     n: 6,
@@ -219,16 +172,6 @@ export const chapters: Chapter[] = [
       "May the years ahead bring them good health, inner peace, happiness and endless reasons to smile.",
     ],
     pull: "Every challenge is an opportunity to do something more, something new and something better.",
-    photosLeft: [
-      ph("c6-1", 0.65, "2022"),
-      ph("c6-2", 1.33, "2023 · Maldives"),
-      ph("c6-3", 2.23, "2025"),
-    ],
-    photosRight: [
-      ph("c6-4", 0.45, "2022 · Dubai"),
-      ph("c6-5", 0.75, "2024 · Georgia"),
-      ph("c6-6", 0.45, "2025"),
-    ],
   },
 ];
 
@@ -280,7 +223,6 @@ export const cover = {
   subtitle: "A Journey of Love, Dreams and Accomplishments",
   couple: "Neha & Mukesh",
   dates: "4th January 1997 — 4th January 2027",
-  photo: ph("cover", 1.33),
   frontispiece: ph("front", 2.22, "25th anniversary"),
 };
 
@@ -290,6 +232,7 @@ export type PageSpec =
   | { kind: "dedication" }
   | { kind: "people"; chapter: Chapter }
   | { kind: "story"; chapter: Chapter }
+  | { kind: "album"; chapter: Chapter; block: PhotoBlock; part: number; of: number }
   | { kind: "collage" }
   | { kind: "closing" }
   | { kind: "back" };
@@ -302,10 +245,14 @@ export const pages: PageSpec[] = [
   { kind: "cover" },
   { kind: "contents" },
   { kind: "dedication" },
-  ...chapters.flatMap<PageSpec>((chapter) => [
-    { kind: "people", chapter },
-    { kind: "story", chapter },
-  ]),
+  ...chapters.flatMap<PageSpec>((chapter) => {
+    const album = chapterPhotos[chapter.n].album;
+    return [
+      { kind: "people", chapter },
+      { kind: "story", chapter },
+      ...album.map<PageSpec>((block, i) => ({ kind: "album", chapter, block, part: i + 1, of: album.length })),
+    ];
+  }),
   { kind: "collage" },
   { kind: "closing" },
   { kind: "back" },

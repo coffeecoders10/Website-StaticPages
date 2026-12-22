@@ -1,4 +1,7 @@
 import type { CSSProperties } from "react";
+import { createContext, useContext } from "react";
+import type { PhotoBlock } from "../_content/photos.generated";
+import { chapterPhotos } from "../_content/photos.generated";
 import {
   chapters,
   closing,
@@ -10,6 +13,9 @@ import {
   type PhotoSlot,
 } from "../_content/magazine";
 import styles from "../pages.module.css";
+
+/** Book pages far from the reader don't fetch their images until needed. */
+export const LoadImages = createContext(true);
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -27,6 +33,7 @@ function Photo({
   className?: string;
   style?: CSSProperties;
 }) {
+  const load = useContext(LoadImages);
   return (
     <figure
       className={cx(styles.photo, shape === "arch" && styles.arch, shape === "oval" && styles.oval, className)}
@@ -34,7 +41,12 @@ function Photo({
     >
       {slot.src ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={slot.src} alt={slot.alt ?? slot.caption ?? ""} style={{ objectPosition: slot.pos ?? "50% 30%" }} />
+        <img
+          src={load ? slot.src : undefined}
+          alt={slot.alt ?? slot.caption ?? ""}
+          decoding="async"
+          style={{ objectPosition: slot.pos ?? "50% 35%" }}
+        />
       ) : (
         <span className={styles.placeholder} aria-hidden>
           <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.1">
@@ -46,6 +58,23 @@ function Photo({
       )}
       {slot.caption && <figcaption>{slot.caption}</figcaption>}
     </figure>
+  );
+}
+
+/** Justified rows: each row exactly fills the width, photos keep their proportions. */
+function BlockView({ block }: { block: PhotoBlock }) {
+  return (
+    <div className={styles.block}>
+      <div className={styles.rows} style={{ height: block.height }}>
+        {block.rows.map((row, r) => (
+          <div key={r} className={styles.prow} style={{ flexGrow: row.h }}>
+            {row.items.map((p) => (
+              <Photo key={p.src} slot={p} style={{ flexGrow: p.ratio * 1000 }} />
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -71,35 +100,156 @@ const accentStyle = (accent: string) => ({ "--accent": accent }) as CSSPropertie
 
 /* ───────────── individual pages ───────────── */
 
+const PEARL_PHOTO = "/neha-mukesh-anniversary/photos/c6-03.jpg";
+const VILLA_PHOTO = "/neha-mukesh-anniversary/villa.jpg";
+
+/** Scalloped rim: a row of little arcs between x0 and x1 at height y (opening downward). */
+const scallops = (x0: number, x1: number, y: number, n: number, depth: number) => {
+  const w = (x1 - x0) / n;
+  let d = `M${x0} ${y}`;
+  for (let k = 0; k < n; k++) d += ` q${w / 2} ${-depth * 2} ${w} 0`;
+  return d;
+};
+
+function PearlShell() {
+  const load = useContext(LoadImages);
+  const ribs = Array.from({ length: 15 }, (_, k) => k);
+  return (
+    <svg className={styles.shell} viewBox="0 0 600 540" role="img" aria-label="A pearl resting in an open shell, holding a portrait of the couple">
+      <defs>
+        <linearGradient id="shellIn" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fff6e8" />
+          <stop offset="0.55" stopColor="#f2d9b8" />
+          <stop offset="1" stopColor="#d9ae7c" />
+        </linearGradient>
+        <linearGradient id="shellLid" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fff3df" />
+          <stop offset="0.6" stopColor="#ecd2ae" />
+          <stop offset="1" stopColor="#b9dad6" />
+        </linearGradient>
+        <radialGradient id="pearlShine" cx="0.34" cy="0.28" r="0.8">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.85" />
+          <stop offset="0.4" stopColor="#fff" stopOpacity="0.12" />
+          <stop offset="1" stopColor="#7a5a3a" stopOpacity="0.38" />
+        </radialGradient>
+        <radialGradient id="gem" cx="0.35" cy="0.3" r="0.8">
+          <stop offset="0" stopColor="#fff" />
+          <stop offset="0.6" stopColor="#d8ecec" />
+          <stop offset="1" stopColor="#8fb9bb" />
+        </radialGradient>
+        <clipPath id="pearlClip">
+          <circle cx="292" cy="290" r="150" />
+        </clipPath>
+        <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="14" />
+        </filter>
+      </defs>
+
+      <ellipse cx="300" cy="500" rx="270" ry="26" fill="#5a3a1c" opacity="0.35" filter="url(#soft)" />
+
+      {/* upper shell (lid) */}
+      <g transform="rotate(-6 320 300)">
+        <path
+          d={`${scallops(90, 585, 300, 11, 9)} C 600 150 480 40 340 52 C 200 64 90 160 90 300 Z`}
+          fill="url(#shellLid)"
+          stroke="#c79a68"
+          strokeWidth="2"
+        />
+        {ribs.map((k) => {
+          const a = (Math.PI * (0.98 - k * 0.0675));
+          const x = 330 + Math.cos(a) * 260;
+          const y = 320 - Math.sin(a) * 270;
+          return <line key={k} x1="330" y1="320" x2={x} y2={y} stroke="#b88a58" strokeOpacity="0.35" strokeWidth="2" />;
+        })}
+        {[
+          [470, 92, 8], [505, 132, 10], [528, 182, 9], [545, 236, 11], [440, 74, 7], [402, 62, 6],
+          [488, 168, 7], [508, 214, 8], [470, 140, 6], [520, 262, 7], [430, 108, 6], [455, 190, 5],
+        ].map(([x, y, r], k) => (
+          <circle key={k} cx={x} cy={y} r={r} fill="url(#gem)" stroke="#fff" strokeOpacity="0.7" />
+        ))}
+      </g>
+
+      {/* lower shell */}
+      <path
+        d={`${scallops(46, 586, 318, 13, 10)} C 590 440 470 512 316 512 C 160 512 46 440 46 318 Z`}
+        fill="url(#shellIn)"
+        stroke="#c79a68"
+        strokeWidth="2"
+      />
+      {ribs.map((k) => {
+        const x = 70 + k * 36.5;
+        return <path key={k} d={`M${x} 330 Q ${(x + 316) / 2} 440 316 512`} fill="none" stroke="#b88a58" strokeOpacity="0.3" strokeWidth="2" />;
+      })}
+
+      {/* pearl with portrait */}
+      <circle cx="292" cy="290" r="154" fill="#f4e6d4" />
+      <g clipPath="url(#pearlClip)">
+        <rect x="130" y="130" width="330" height="330" fill="#c9b9a6" />
+        <image href={load ? PEARL_PHOTO : undefined} x="92" y="150" width="400" height="300" preserveAspectRatio="xMidYMid slice" />
+        <circle cx="292" cy="290" r="150" fill="url(#pearlShine)" />
+      </g>
+      <circle cx="292" cy="290" r="150" fill="none" stroke="#fff" strokeOpacity="0.6" strokeWidth="2" />
+
+      {/* front lip hides the bottom of the pearl */}
+      <path d={`${scallops(110, 520, 408, 9, 8)} C 480 470 400 500 316 500 C 230 500 150 470 110 408 Z`} fill="url(#shellIn)" opacity="0.97" stroke="#c79a68" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
 function Cover() {
   return (
-    <div className={cx(styles.page, styles.coverPage)}>
-      <div className={styles.coverFrame} />
-      <div className={styles.coverTop}>
-        <span>The Anniversary Issue</span>
-        <span>Vol. XXX · No. 30</span>
-      </div>
-      <h1 className={styles.coverTitle}>
-        <span>{cover.title[0]}</span>
-        <em>of</em>
-        <span>{cover.title[1].replace("of ", "")}</span>
+    <div className={cx(styles.page, styles.pearlCover)}>
+      <p className={styles.edition}>Special Collector&rsquo;s Edition <i>▪</i> January 2027</p>
+      <h1 className={styles.mast}>
+        <span>The Pearl</span>
+        <span>Chronicle</span>
       </h1>
-      <p className={styles.coverSub}>{cover.subtitle}</p>
+      <p className={styles.mastSub}>The wonderful journey of thirty years</p>
 
-      <div className={styles.coverStage}>
-        <div className={styles.seal} aria-hidden><b>30</b><i>Years</i></div>
-        <Photo slot={cover.photo} shape="arch" className={styles.coverPhoto} />
+      <div className={cx(styles.teaser, styles.tl)}>
+        <h3>Mumbai<br />to Dubai</h3>
+        <p>Eternal Love Stories..</p>
       </div>
-      <ul className={styles.coverLines}>
-        <li><b>Six</b> chapters of a life together</li>
-        <li><b>1997</b> a thousand dreams begin</li>
-        <li><b>2027</b> still unfolding</li>
-      </ul>
+      <div className={cx(styles.teaser, styles.tr)}>
+        <h3>Eternal<br />Moments</h3>
+        <p>Capturing Love in<br />Golden Radiance</p>
+        <h4>Destinations<br />of Wonder</h4>
+      </div>
 
-      <div className={styles.coverBottom}>
-        <p className={styles.coverNames}>{cover.couple}</p>
-        <p className={styles.coverDates}>{cover.dates}</p>
+      <div className={styles.shellWrap}>
+        <PearlShell />
+        <i className={styles.loosePearl} aria-hidden />
       </div>
+
+      <div className={cx(styles.teaser, styles.bl)}>
+        <h3>Winter<br />Romance</h3>
+        <p>The Art of Living<br />&amp; Exploring</p>
+      </div>
+      <div className={styles.barcodeBox} aria-hidden>
+        <div className={styles.bars} />
+        <span>0 39044 339098 05</span>
+      </div>
+    </div>
+  );
+}
+
+function Back() {
+  const load = useContext(LoadImages);
+  return (
+    <div className={cx(styles.page, styles.backPage)}>
+      <h2 className={styles.graceTitle}>Thirty Years of Grace</h2>
+      <div className={styles.pearlDot} aria-hidden />
+      <figure className={styles.villa}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={load ? VILLA_PHOTO : undefined} alt="The villa lit up with fairy lights" decoding="async" />
+      </figure>
+      <p className={styles.graceText}>
+        Three decades of shared laughter, endless adventures, and a love that shines brighter with every passing year.
+      </p>
+      <p className={styles.graceText}>
+        From the shores of Mumbai to the skyline of Dubai, here is to the memories they have built and the many more still ahead.
+      </p>
+      <p className={styles.graceAddr}>La Rosa 4 · Villa 732</p>
     </div>
   );
 }
@@ -182,7 +332,6 @@ function Dedication({ side }: { side?: Side }) {
 }
 
 function People({ chapter, folio, side }: { chapter: Chapter; folio: number; side?: Side }) {
-  const [a, b, c] = chapter.photosLeft;
   return (
     <div className={cx(styles.page, styles.paper, side && styles[side])} style={accentStyle(chapter.accent)}>
       <RunningHead left="Three Decades of Togetherness" right={`Chapter ${pad(chapter.n)}`} />
@@ -202,11 +351,7 @@ function People({ chapter, folio, side }: { chapter: Chapter; folio: number; sid
           </div>
         ))}
       </dl>
-      <div className={styles.mosaic}>
-        <Photo slot={a} className={styles.m1} />
-        <Photo slot={b} className={styles.m2} />
-        <Photo slot={c} className={styles.m3} />
-      </div>
+      <BlockView block={chapterPhotos[chapter.n].left} />
       <Folio n={folio} />
     </div>
   );
@@ -227,17 +372,40 @@ function Story({ chapter, folio, side }: { chapter: Chapter; folio: number; side
         <span aria-hidden>“</span>
         {chapter.pull}
       </blockquote>
-      <div className={styles.row}>
-        {chapter.photosRight.map((slot, i) => (
-          <Photo key={i} slot={slot} style={{ flexGrow: slot.ratio ?? 1.4 }} />
-        ))}
-      </div>
+      <BlockView block={chapterPhotos[chapter.n].right} />
       <Folio n={folio} />
     </div>
   );
 }
 
-function Collage({ side }: { side?: Side }) {
+function Album({
+  chapter,
+  block,
+  part,
+  of,
+  folio,
+  side,
+}: {
+  chapter: Chapter;
+  block: PhotoBlock;
+  part: number;
+  of: number;
+  folio: number;
+  side?: Side;
+}) {
+  return (
+    <div className={cx(styles.page, styles.paper, side && styles[side])} style={accentStyle(chapter.accent)}>
+      <RunningHead
+        left={`Chapter ${pad(chapter.n)} · ${chapter.title}`}
+        right={`Photographs ${part} / ${of}`}
+      />
+      <BlockView block={block} />
+      <Folio n={folio} />
+    </div>
+  );
+}
+
+function Collage({ folio, side }: { folio: number; side?: Side }) {
   const [a, b, c, d, e] = closing.photos;
   return (
     <div className={cx(styles.page, styles.paper, side && styles[side])} style={accentStyle("#8c2f3d")}>
@@ -251,12 +419,12 @@ function Collage({ side }: { side?: Side }) {
         <Photo slot={d} className={styles.c4} />
         <Photo slot={e} className={styles.c5} />
       </div>
-      <Folio n={15} />
+      <Folio n={folio} />
     </div>
   );
 }
 
-function Closing({ side }: { side?: Side }) {
+function Closing({ folio, side }: { folio: number; side?: Side }) {
   return (
     <div className={cx(styles.page, styles.paper, side && styles[side])} style={accentStyle("#8c2f3d")}>
       <RunningHead left="Epilogue" right="Three Decades of Togetherness" />
@@ -274,27 +442,7 @@ function Closing({ side }: { side?: Side }) {
         <p className={styles.greetDates}>{closing.dates}</p>
         <p className={styles.greetTag}>{closing.tagline}</p>
       </div>
-      <Folio n={16} />
-    </div>
-  );
-}
-
-function Back() {
-  return (
-    <div className={cx(styles.page, styles.coverPage, styles.backPage)}>
-      <div className={styles.coverFrame} />
-      <div className={styles.monogram} aria-hidden>
-        <span>N</span>
-        <i>&amp;</i>
-        <span>M</span>
-      </div>
-      <p className={styles.backTitle}>Thirty years of love.</p>
-      <p className={styles.backSub}>Countless memories. A beautiful journey still unfolding.</p>
-      <div className={styles.backFoot}>
-        <p>1997 — 2027</p>
-        <div className={styles.barcode} aria-hidden />
-        <p className={styles.issn}>The Anniversary Issue · No. 30</p>
-      </div>
+      <Folio n={folio} />
     </div>
   );
 }
@@ -324,10 +472,12 @@ export default function PageView({
       return <People chapter={spec.chapter} folio={index} side={side} />;
     case "story":
       return <Story chapter={spec.chapter} folio={index} side={side} />;
+    case "album":
+      return <Album chapter={spec.chapter} block={spec.block} part={spec.part} of={spec.of} folio={index} side={side} />;
     case "collage":
-      return <Collage side={side} />;
+      return <Collage folio={index} side={side} />;
     case "closing":
-      return <Closing side={side} />;
+      return <Closing folio={index} side={side} />;
     case "back":
       return <Back />;
   }
