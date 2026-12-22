@@ -4,6 +4,7 @@ import Link from "next/link";
 const sites = [
   { href: "/devquotes", name: "devquotes", blurb: "Dark-mode quotes for coders" },
   { href: "/posterstudio", name: "posterstudio", blurb: "Generative animal posters" },
+  { href: "/neha-mukesh-anniversary", name: "neha-mukesh-anniversary", blurb: "30th anniversary flip-book magazine" },
 ];
 
 export default function Index() {
