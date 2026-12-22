@@ -182,7 +182,7 @@ export const dedication = {
     "Late Shri Vinayak Shinde",
     "Late Shri Bhau Talekar",
     "Late Smt. Neela Shinde",
-    "Smt. Savitri Talekar",
+    "Late Smt. Savitri Talekar",
   ],
   closing:
     "Their love, values and blessings have shaped this beautiful journey. Those watching from above are surely smiling with pride at the couple's achievements, showering their blessings upon them, today and always.",

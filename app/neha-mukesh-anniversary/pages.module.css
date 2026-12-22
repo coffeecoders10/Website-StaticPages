@@ -182,20 +182,12 @@
 
 .pearlCover {
   padding: 0;
-  color: #fffaf0;
+  color: #fff6e4;
   background:
-    radial-gradient(70% 38% at 30% 100%, rgba(255, 224, 170, 0.35), transparent 70%),
-    radial-gradient(90% 40% at 70% 36%, rgba(255, 236, 200, 0.4), transparent 70%),
-    repeating-radial-gradient(ellipse at 20% 120%, rgba(120, 78, 36, 0.14) 0 2px, transparent 2px 46px),
-    linear-gradient(170deg, #d9b98a 0%, #c79a63 45%, #a9763e 100%);
-}
-.pearlCover::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2'/><feColorMatrix values='0 0 0 0 .4  0 0 0 0 .28  0 0 0 0 .12  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  mix-blend-mode: multiply;
-  pointer-events: none;
+    radial-gradient(62% 36% at 62% 76%, rgba(255, 218, 150, 0.5), transparent 72%),
+    radial-gradient(120% 80% at 50% 45%, transparent 50%, rgba(36, 18, 5, 0.5) 100%),
+    repeating-radial-gradient(ellipse at 20% 120%, rgba(50, 24, 6, 0.14) 0 2px, transparent 2px 46px),
+    linear-gradient(170deg, #a9742e 0%, #8a5a25 42%, #5e3a17 100%);
 }
 .edition {
   position: absolute;
@@ -209,6 +201,7 @@
   font-weight: 500;
   letter-spacing: 0.3em;
   text-transform: uppercase;
+  color: #ffeecb;
 }
 .edition i {
   font-style: normal;
@@ -228,11 +221,8 @@
   line-height: 0.92;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  background: linear-gradient(180deg, #fffaf0 0%, #f3dcb4 55%, #d9b27a 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 3px 6px rgba(90, 55, 20, 0.35));
+  color: #fff6e4;
+  text-shadow: 0 2px 0 rgba(52, 26, 6, 0.6), 0 8px 20px rgba(38, 18, 4, 0.5);
 }
 .mastSub {
   position: absolute;
@@ -246,10 +236,13 @@
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+  color: #ffeecb;
+  text-shadow: 0 1px 0 rgba(52, 26, 6, 0.6), 0 4px 12px rgba(38, 18, 4, 0.5);
 }
 .teaser {
   position: absolute;
-  text-shadow: 0 2px 10px rgba(70, 40, 10, 0.4);
+  color: #fff6e4;
+  text-shadow: 0 1px 0 rgba(52, 26, 6, 0.6), 0 4px 14px rgba(38, 18, 4, 0.5);
 }
 .teaser h3 {
   margin: 0;
@@ -264,8 +257,10 @@
   font-family: var(--f-label), sans-serif;
   font-size: 19px;
   line-height: 1.3;
+  color: #ffe9b8;
 }
 .teaser h4 {
+  color: #ffe9b8;
   margin: 24px 0 0;
   font-family: var(--f-label), sans-serif;
   font-weight: 600;
@@ -296,6 +291,15 @@
 .bl p {
   font-size: 24px;
 }
+.shellWrap::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  height: 46px;
+  background: radial-gradient(closest-side, rgba(24, 11, 2, 0.55), transparent);
+}
 .shellWrap {
   position: absolute;
   left: 225px;
@@ -304,40 +308,56 @@
   height: 480px;
 }
 .shell {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 604px; /* the artwork has 40px of padding around a 600 × 540 drawing, shown at the old 0.889 scale */
+  height: 551px;
+  max-width: none;
+  transform: translate(-50%, -50%);
 }
 .loosePearl {
   position: absolute;
-  right: 6px;
-  bottom: 62px;
-  width: 80px;
-  height: 80px;
+  right: 156px;
+  bottom: 44px;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, #fff 0%, #f4eadc 40%, #cdbba4 100%);
-  box-shadow: 8px 14px 18px rgba(70, 40, 10, 0.4);
+  background: radial-gradient(circle at 34% 28%, #ffffff 0%, #f8eddf 22%, #e2d1bb 52%, #b49d84 82%, #8d7660 100%);
+  box-shadow: 8px 12px 14px rgba(30, 14, 3, 0.5);
 }
-.barcodeBox {
+.qrBox {
   position: absolute;
   right: 36px;
   bottom: 36px;
-  padding: 7px 9px 4px;
+  width: 108px;
+  padding: 7px 7px 5px;
   background: #fff;
-  color: #222;
+  border-radius: 4px;
   text-align: center;
+  text-shadow: none;
+  box-shadow: 0 6px 14px rgba(30, 14, 3, 0.45);
 }
-.bars {
-  width: 128px;
-  height: 46px;
-  background: repeating-linear-gradient(90deg, #111 0 2px, transparent 2px 4px, #111 4px 5px, transparent 5px 8px, #111 8px 11px, transparent 11px 13px);
-}
-.barcodeBox span {
+.qr {
   display: block;
-  margin-top: 2px;
+  width: 100%;
+  height: auto;
+}
+.qrBox span {
+  display: block;
+  margin-top: 4px;
   font-family: var(--f-label), sans-serif;
-  font-size: 8px;
-  letter-spacing: 0.1em;
+  font-size: 8.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #3b2a1a;
+}
+.qrBack {
+  position: static;
+  flex: none;
+  width: 92px;
+  margin-top: 18px;
 }
 
 .backPage {
@@ -357,6 +377,7 @@
   font-size: 64px;
   line-height: 1.05;
   white-space: nowrap;
+  padding: 0 0.04em 0.14em;
   background: linear-gradient(180deg, #fffaf0, #e9cf9b);
   -webkit-background-clip: text;
   background-clip: text;
@@ -373,9 +394,10 @@
 .villa {
   margin: 0;
   width: 100%;
-  flex: 1;
+  flex: 0 1 auto;
   min-height: 0;
-  border-radius: 999px 999px 4px 4px / 220px 220px 4px 4px;
+  aspect-ratio: 864 / 670;
+  border-radius: 14px;
   overflow: hidden;
   box-shadow: 0 0 0 1px rgba(214, 178, 106, 0.8), 0 0 0 8px #07201b, 0 0 0 9px rgba(214, 178, 106, 0.4), 0 24px 40px rgba(0, 0, 0, 0.5);
 }
@@ -383,7 +405,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 45% 50%;
+  object-position: 50% 50%;
   display: block;
 }
 .graceText {

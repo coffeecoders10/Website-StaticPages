@@ -12,6 +12,7 @@ import {
   type PageSpec,
   type PhotoSlot,
 } from "../_content/magazine";
+import QrCode from "./QrCode";
 import styles from "../pages.module.css";
 
 /** Book pages far from the reader don't fetch their images until needed. */
@@ -106,96 +107,20 @@ const accentStyle = (accent: string) => ({ "--accent": accent }) as CSSPropertie
 const PEARL_PHOTO = "/neha-mukesh-anniversary/photos/c6-03.jpg";
 const VILLA_PHOTO = "/neha-mukesh-anniversary/villa.jpg";
 
-/** Scalloped rim: a row of little arcs between x0 and x1 at height y (opening downward). */
-const scallops = (x0: number, x1: number, y: number, n: number, depth: number) => {
-  const w = (x1 - x0) / n;
-  let d = `M${x0} ${y}`;
-  for (let k = 0; k < n; k++) d += ` q${w / 2} ${-depth * 2} ${w} 0`;
-  return d;
-};
+/** Shell and pearl are a pre-rendered picture (with the couple's portrait in the pearl).
+ *  Live SVG filters and blend modes do not survive "Save as PDF", so the print matches the screen only as an image. */
+const SHELL_ART = "/neha-mukesh-anniversary/cover-shell.png";
 
 function PearlShell() {
   const load = useContext(LoadImages);
-  const ribs = Array.from({ length: 15 }, (_, k) => k);
   return (
-    <svg className={styles.shell} viewBox="0 0 600 540" role="img" aria-label="A pearl resting in an open shell, holding a portrait of the couple">
-      <defs>
-        <linearGradient id="shellIn" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fff6e8" />
-          <stop offset="0.55" stopColor="#f2d9b8" />
-          <stop offset="1" stopColor="#d9ae7c" />
-        </linearGradient>
-        <linearGradient id="shellLid" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fff3df" />
-          <stop offset="0.6" stopColor="#ecd2ae" />
-          <stop offset="1" stopColor="#b9dad6" />
-        </linearGradient>
-        <radialGradient id="pearlShine" cx="0.34" cy="0.28" r="0.8">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.85" />
-          <stop offset="0.4" stopColor="#fff" stopOpacity="0.12" />
-          <stop offset="1" stopColor="#7a5a3a" stopOpacity="0.38" />
-        </radialGradient>
-        <radialGradient id="gem" cx="0.35" cy="0.3" r="0.8">
-          <stop offset="0" stopColor="#fff" />
-          <stop offset="0.6" stopColor="#d8ecec" />
-          <stop offset="1" stopColor="#8fb9bb" />
-        </radialGradient>
-        <clipPath id="pearlClip">
-          <circle cx="292" cy="290" r="150" />
-        </clipPath>
-        <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="14" />
-        </filter>
-      </defs>
-
-      <ellipse cx="300" cy="500" rx="270" ry="26" fill="#5a3a1c" opacity="0.35" filter="url(#soft)" />
-
-      {/* upper shell (lid) */}
-      <g transform="rotate(-6 320 300)">
-        <path
-          d={`${scallops(90, 585, 300, 11, 9)} C 600 150 480 40 340 52 C 200 64 90 160 90 300 Z`}
-          fill="url(#shellLid)"
-          stroke="#c79a68"
-          strokeWidth="2"
-        />
-        {ribs.map((k) => {
-          const a = (Math.PI * (0.98 - k * 0.0675));
-          const x = 330 + Math.cos(a) * 260;
-          const y = 320 - Math.sin(a) * 270;
-          return <line key={k} x1="330" y1="320" x2={x} y2={y} stroke="#b88a58" strokeOpacity="0.35" strokeWidth="2" />;
-        })}
-        {[
-          [470, 92, 8], [505, 132, 10], [528, 182, 9], [545, 236, 11], [440, 74, 7], [402, 62, 6],
-          [488, 168, 7], [508, 214, 8], [470, 140, 6], [520, 262, 7], [430, 108, 6], [455, 190, 5],
-        ].map(([x, y, r], k) => (
-          <circle key={k} cx={x} cy={y} r={r} fill="url(#gem)" stroke="#fff" strokeOpacity="0.7" />
-        ))}
-      </g>
-
-      {/* lower shell */}
-      <path
-        d={`${scallops(46, 586, 318, 13, 10)} C 590 440 470 512 316 512 C 160 512 46 440 46 318 Z`}
-        fill="url(#shellIn)"
-        stroke="#c79a68"
-        strokeWidth="2"
-      />
-      {ribs.map((k) => {
-        const x = 70 + k * 36.5;
-        return <path key={k} d={`M${x} 330 Q ${(x + 316) / 2} 440 316 512`} fill="none" stroke="#b88a58" strokeOpacity="0.3" strokeWidth="2" />;
-      })}
-
-      {/* pearl with portrait */}
-      <circle cx="292" cy="290" r="154" fill="#f4e6d4" />
-      <g clipPath="url(#pearlClip)">
-        <rect x="130" y="130" width="330" height="330" fill="#c9b9a6" />
-        <image href={load ? PEARL_PHOTO : undefined} x="92" y="150" width="400" height="300" preserveAspectRatio="xMidYMid slice" />
-        <circle cx="292" cy="290" r="150" fill="url(#pearlShine)" />
-      </g>
-      <circle cx="292" cy="290" r="150" fill="none" stroke="#fff" strokeOpacity="0.6" strokeWidth="2" />
-
-      {/* front lip hides the bottom of the pearl */}
-      <path d={`${scallops(110, 520, 408, 9, 8)} C 480 470 400 500 316 500 C 230 500 150 470 110 408 Z`} fill="url(#shellIn)" opacity="0.97" stroke="#c79a68" strokeWidth="1.5" />
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      className={styles.shell}
+      src={load ? SHELL_ART : undefined}
+      alt="A pearl resting in an open shell, holding a portrait of the couple"
+      decoding="async"
+    />
   );
 }
 
@@ -228,9 +153,9 @@ function Cover() {
         <h3>Winter<br />Romance</h3>
         <p>The Art of Living<br />&amp; Exploring</p>
       </div>
-      <div className={styles.barcodeBox} aria-hidden>
-        <div className={styles.bars} />
-        <span>0 39044 339098 05</span>
+      <div className={styles.qrBox}>
+        <QrCode className={styles.qr} />
+        <span>Scan to read online</span>
       </div>
     </div>
   );
@@ -253,6 +178,10 @@ function Back() {
         From the shores of Mumbai to the skyline of Dubai, here is to the memories they have built and the many more still ahead.
       </p>
       <p className={styles.graceAddr}>La Rosa 4 · Villa 732</p>
+      <div className={cx(styles.qrBox, styles.qrBack)}>
+        <QrCode className={styles.qr} />
+        <span>Scan to read online</span>
+      </div>
     </div>
   );
 }
