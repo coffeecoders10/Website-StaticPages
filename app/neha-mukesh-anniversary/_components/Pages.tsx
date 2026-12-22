@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { createContext, useContext } from "react";
 import type { PhotoBlock } from "../_content/photos.generated";
 import { chapterPhotos } from "../_content/photos.generated";
@@ -27,11 +27,13 @@ function Photo({
   shape,
   className,
   style,
+  children,
 }: {
   slot: PhotoSlot;
   shape?: "arch" | "oval";
   className?: string;
   style?: CSSProperties;
+  children?: ReactNode;
 }) {
   const load = useContext(LoadImages);
   return (
@@ -57,6 +59,7 @@ function Photo({
         </span>
       )}
       {slot.caption && <figcaption>{slot.caption}</figcaption>}
+      {children}
     </figure>
   );
 }
@@ -68,8 +71,8 @@ function BlockView({ block }: { block: PhotoBlock }) {
       <div className={styles.rows} style={{ height: block.height }}>
         {block.rows.map((row, r) => (
           <div key={r} className={styles.prow} style={{ flexGrow: row.h }}>
-            {row.items.map((p) => (
-              <Photo key={p.src} slot={p} style={{ flexGrow: p.ratio * 1000 }} />
+            {row.items.map((p, k) => (
+              <Photo key={p.src ?? `ph${k}`} slot={p} style={{ flexGrow: p.ratio * 1000 }} />
             ))}
           </div>
         ))}
@@ -406,7 +409,7 @@ function Album({
 }
 
 function Collage({ folio, side }: { folio: number; side?: Side }) {
-  const [a, b, c, d, e] = closing.photos;
+  const [a, b, d, e] = closing.photos;
   return (
     <div className={cx(styles.page, styles.paper, side && styles[side])} style={accentStyle("#8c2f3d")}>
       <RunningHead left="Three Decades of Togetherness" right="Together, always" />
@@ -414,8 +417,17 @@ function Collage({ folio, side }: { folio: number; side?: Side }) {
       <blockquote className={styles.bigQuote}>{closing.quote}</blockquote>
       <div className={styles.collage}>
         <Photo slot={a} className={styles.c1} />
-        <Photo slot={b} className={styles.c2} />
-        <Photo slot={c} className={styles.c3} />
+        <Photo slot={{ ...b, pos: "50% 8%" }} className={cx(styles.c2, styles.poster)}>
+          <span className={styles.posterTop} aria-hidden><i>Neha</i><i>Mukesh</i></span>
+          <span className={styles.posterTitle} aria-hidden>
+            <b>We Live <em>In Time</em></b>
+            <small>Some moments last forever&hellip;</small>
+          </span>
+          <span className={styles.posterFoot} aria-hidden>
+            <small>A film about love, life and everyday magic</small>
+            <b>Coming Soon</b>
+          </span>
+        </Photo>
         <Photo slot={d} className={styles.c4} />
         <Photo slot={e} className={styles.c5} />
       </div>

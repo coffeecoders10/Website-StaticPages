@@ -7,9 +7,9 @@ import { chapterPhotos, type PhotoBlock } from "./photos.generated";
  * PHOTOS
  *  - Cover, contents, dedication and closing collage: the `ph(...)` calls below
  *    (files in /public/neha-mukesh-anniversary/).
- *  - Chapter photos: laid out automatically in ./photos.generated.ts (resized copies live in
- *    /public/neha-mukesh-anniversary/photos/). To regenerate from a folder of originals, put them in
- *    /public/photos-anniversary/<chapter folders> and run `node _scripts/build-photos.mjs`.
+ *  - Chapter photos: laid out in ./photos.generated.ts (files in
+ *    /public/neha-mukesh-anniversary/photos/). Edit that file directly; a photo without
+ *    a `src` renders as a placeholder.
  */
 
 export type PhotoSlot = {
@@ -180,18 +180,19 @@ export const dedication = {
   lead: "With endless gratitude, we dedicate this milestone to:",
   names: [
     "Late Shri Vinayak Shinde",
-    "Late Smt. Shinde",
     "Late Shri Bhau Talekar",
+    "Late Smt. Neela Shinde",
     "Smt. Savitri Talekar",
   ],
   closing:
     "Their love, values and blessings have shaped this beautiful journey. Those watching from above are surely smiling with pride at the couple's achievements, showering their blessings upon them, today and always.",
-  // Order matches `names`. Pairs are by couple (Shinde, then Talekar) — swap here if any are mixed up.
+  // Order matches `names`. The two Shri photos and the two Smt. photos are exchanged
+  // relative to the original files (ded1 <-> ded3, ded2 <-> ded4).
   photos: [
-    ph("ded1", 1.33, undefined, "50% 25%"),
-    ph("ded2", 1.33, undefined, "50% 25%"),
     ph("ded3", 1.5, undefined, "50% 25%"),
+    ph("ded1", 1.33, undefined, "50% 25%"),
     ph("ded4", 0.71, undefined, "50% 25%"),
+    ph("ded2", 1.33, undefined, "50% 25%"),
   ],
 };
 
@@ -212,7 +213,6 @@ export const closing = {
   photos: [
     ph("end-1", 0.75),
     ph("end-2", 1.33),
-    ph("end-3", 2.22),
     ph("end-4", 0.75),
     ph("end-5", 2.22),
   ],
