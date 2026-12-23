@@ -22,6 +22,7 @@ npm run lint
 | `/`          | No landing page: shows a "wrong URL" 404 screen              | `app/not-found.tsx`                      |
 | `/devquotes` | Dark terminal / coder theme. Filterable, copyable quotes     | `app/devquotes/_content/quotes.ts`       |
 | `/posterstudio` | Gallery-wall editor for generative animal posters, PNG export | `app/posterstudio/_content/` (animals, palettes, examples) |
+| `/dailyspin` | Dark listening room: one release a day (random year), opens a YouTube search. Fetches live from ListenBrainz + MusicBrainz in the browser | `app/dailyspin/_lib/api.ts` (ranking, song choice). Test with `?date=MM-DD` (random year) or `?date=YYYY-MM-DD` |
 
 ## How the structure works
 
@@ -80,6 +81,13 @@ Never put site-specific colors or fonts in `app/globals.css` or the root layout;
 - Interactive pieces are client components (`"use client"`): the quote filter/copy board.
 - The site respects `prefers-reduced-motion`.
 - Fonts come from Google Fonts at build time, so the first build needs internet access.
+
+## Daily Spin notes
+
+- **No API keys.** Releases and ranks come from ListenBrainz; the song title comes from MusicBrainz + ListenBrainz.
+- The play button opens a YouTube search for "song artist" (`youtubeUrl` in `_lib/api.ts`). Nothing is checked
+  against a streaming service, so there's no waiting on that.
+- Date: `?date=MM-DD` (random year) or `?date=YYYY-MM-DD`. The random year is seeded by your local date.
 
 ## Poster Studio notes
 
