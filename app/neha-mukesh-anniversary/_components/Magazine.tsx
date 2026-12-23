@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { MAGAZINE_TITLE, pages } from "../_content/magazine";
 import styles from "../magazine.module.css";
 import PageView, { LoadImages } from "./Pages";
+import { imagesIdle } from "./ThrottledImg";
 
 const PW = 793.7;
 const PH = 1122.5;
@@ -12,7 +13,7 @@ const LAST = N - 1;
 
 type View = { single: boolean; scale: number };
 
-const NEAR = 6; // pages around the reader whose photos are fetched
+const NEAR = 3; // pages around the reader whose photos are fetched
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
@@ -115,6 +116,9 @@ export default function Magazine() {
     let cancelled = false;
     let restore: (() => void) | undefined;
     (async () => {
+      await imagesIdle();
+      await new Promise((r) => requestAnimationFrame(r));
+      if (cancelled) return;
       const imgs = Array.from(printRef.current?.querySelectorAll("img") ?? []);
       await Promise.all(
         imgs.map((img) =>

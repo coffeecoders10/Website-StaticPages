@@ -13,6 +13,7 @@ import {
   type PhotoSlot,
 } from "../_content/magazine";
 import QrCode from "./QrCode";
+import ThrottledImg from "./ThrottledImg";
 import styles from "../pages.module.css";
 
 /** Book pages far from the reader don't fetch their images until needed. */
@@ -43,8 +44,7 @@ function Photo({
       style={style}
     >
       {slot.src ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <ThrottledImg
           src={load ? slot.src : undefined}
           alt={slot.alt ?? slot.caption ?? ""}
           decoding="async"
@@ -114,8 +114,7 @@ const SHELL_ART = "/neha-mukesh-anniversary/cover-shell.png";
 function PearlShell() {
   const load = useContext(LoadImages);
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
+    <ThrottledImg
       className={styles.shell}
       src={load ? SHELL_ART : undefined}
       alt="A pearl resting in an open shell, holding a portrait of the couple"
@@ -168,8 +167,7 @@ function Back() {
       <h2 className={styles.graceTitle}>Thirty Years of Grace</h2>
       <div className={styles.pearlDot} aria-hidden />
       <figure className={styles.villa}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={load ? VILLA_PHOTO : undefined} alt="The villa lit up with fairy lights" decoding="async" />
+        <ThrottledImg src={load ? VILLA_PHOTO : undefined} alt="The villa lit up with fairy lights" decoding="async" />
       </figure>
       <p className={styles.graceText}>
         Three decades of shared laughter, endless adventures, and a love that shines brighter with every passing year.
